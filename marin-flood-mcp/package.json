@@ -1,0 +1,36 @@
+{
+  "name": "marin-flood-mcp-server",
+  "version": "0.3.0",
+  "description": "Prototype MCP server for Marin County flood conditions, built only on public data",
+  "type": "module",
+  "bin": {
+    "marin-flood-mcp-server": "dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "start": "node --permission --allow-fs-read=./ --allow-net dist/index.js",
+    "start:unsandboxed": "node dist/index.js",
+    "test": "npm run build && npm run test:guards && npm run smoke",
+    "test:guards": "tsx scripts/guard-test.ts",
+    "smoke": "tsx scripts/smoke.ts",
+    "manifest": "npm run build && tsx scripts/manifest.ts",
+    "audit:deps": "npm audit --omit=dev"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.5.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "^2.5.0",
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}

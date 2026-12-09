@@ -1,0 +1,60 @@
+schema: 1
+
+project:
+  name: Marin Flood MCP
+  repo: marin-flood-mcp
+  # An MCP server: AI assistants (Claude, ChatGPT, Copilot Studio) call its tools. It has no web page.
+  type: mcp-server
+  owner: TBD
+  audience: staff
+  status: alpha
+  # Data tier under the Marin MCP security standard: P (public data only)
+  mcp-tier: P
+
+deployment:
+  # Runs on the user's own computer over stdio. No hosted endpoint yet: see docs/LAUNCH.md.
+  target: local-stdio
+  url: none
+
+# The server itself never calls an AI model. AI assistants call it.
+ai:
+  used: false
+
+# Every outside service the server contacts, and whether anything a person typed is sent to it.
+# These are also the only hosts the code can reach (ALLOWED_HOSTS in src/http.ts).
+services:
+  noaa-coops:
+    name: NOAA Tides and Currents (api.tidesandcurrents.noaa.gov)
+    purpose: Tide predictions, observed water levels and coastal flood thresholds
+    runs: request
+    visitor-data: false
+  nws-api:
+    name: National Weather Service API (api.weather.gov)
+    purpose: Active alerts for Marin and rain forecasts for a point
+    runs: request
+    visitor-data: true # rounded coordinates of the address being asked about
+  nws-nwps:
+    name: NWS National Water Prediction Service (api.water.noaa.gov)
+    purpose: Creek gauge stage and flood category
+    runs: request
+    visitor-data: false
+  fema-nfhl:
+    name: FEMA National Flood Hazard Layer (hazards.fema.gov)
+    purpose: FEMA flood zone at a point
+    runs: request
+    visitor-data: true # coordinates of the address being asked about
+  openfema:
+    name: OpenFEMA (www.fema.gov)
+    purpose: Flood insurance claims and disaster declarations for Marin
+    runs: request
+    visitor-data: false # a zip code at most
+  census-geocoder:
+    name: US Census geocoder (geocoding.geo.census.gov)
+    purpose: Turns a street address into coordinates when the county address layer has no match
+    runs: request
+    visitor-data: true # the street address
+  marin-gis:
+    name: Marin County GIS open data on ArcGIS Online (services3/services6.arcgis.com)
+    purpose: Address points, city and community boundaries, supervisorial districts, sea level rise, pump stations, rainfall depth
+    runs: request
+    visitor-data: true # the street address or its coordinates

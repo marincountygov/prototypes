@@ -1,0 +1,319 @@
+[
+  {
+    "name": "marin_flood_address_profile",
+    "title": "Flood risk profile for a Marin address",
+    "description": "Flood risk for one Marin address or point: FEMA flood zone (and whether flood insurance is federally required for mortgages there), which of the county's six sea level rise scenarios reach it, whether it is in a city or unincorporated Marin, its supervisorial district, the nearest county stormwater pump stations, and the nearest creek gauge's current reading.\n\nExamples: \"Is 100 Shoreline Hwy, Mill Valley in a flood zone?\", \"What is the flood risk for my house in Larkspur?\"",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "address": {
+          "description": "Street address in Marin, e.g. '3501 Civic Center Dr, San Rafael'",
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 120,
+          "pattern": "^[A-Za-z0-9 .,'#\\/-]+$"
+        },
+        "latitude": {
+          "description": "Latitude, e.g. 37.9735. Use with longitude instead of an address.",
+          "type": "number",
+          "minimum": 37.75,
+          "maximum": 38.4
+        },
+        "longitude": {
+          "description": "Longitude, e.g. -122.5311",
+          "type": "number",
+          "minimum": -123.1,
+          "maximum": -122.35
+        },
+        "response_format": {
+          "default": "markdown",
+          "description": "'markdown' for readable text (default), 'json' for structured data",
+          "type": "string",
+          "enum": [
+            "markdown",
+            "json"
+          ]
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "marin_flood_alerts",
+    "title": "Active weather and flood alerts for Marin",
+    "description": "Active National Weather Service alerts that cover Marin County, such as Coastal Flood Advisories and Warnings, Flood Watches, Flash Flood Warnings, High Surf, and Wind Advisories, with timing, description and NWS instructions.\n\nThese are the official NWS products. AlertMarin carries the county's own emergency alerts and evacuation orders, which this tool cannot see.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "flood_only": {
+          "default": false,
+          "description": "Only flood, coastal, storm, rain, surf and wind related alerts",
+          "type": "boolean"
+        },
+        "response_format": {
+          "default": "markdown",
+          "description": "'markdown' for readable text (default), 'json' for structured data",
+          "type": "string",
+          "enum": [
+            "markdown",
+            "json"
+          ]
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "marin_flood_creek_status",
+    "title": "Marin creek and gauge status",
+    "description": "Current water level and NWS flood category for all 17 National Weather Service gauges in Marin County: Corte Madera Creek at Ross, San Anselmo Creek, Sleepy Hollow Creek, Fairfax Creek, Arroyo Corte Madera del Presidio (Mill Valley), Coyote Creek (Tam Valley), Novato Creek (3 gauges), Redwood Creek (Muir Beach), Lagunitas Creek (2), Olema Creek, Walker Creek, and the Point Reyes and Bolinas Lagoon tide gauges.\n\nEach gauge shows its stage, its flood stages where NWS has set them, how far it is below minor flood stage, and any NWS river forecast (NWS issues those only during events).\n\nExamples: \"Is Corte Madera Creek flooding?\", \"Which creeks are rising?\" -> only_elevated=true.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "only_elevated": {
+          "default": false,
+          "description": "Return only gauges at action stage or higher",
+          "type": "boolean"
+        },
+        "community": {
+          "description": "Filter by community name, e.g. 'Novato', 'San Anselmo', 'Fairfax'",
+          "type": "string",
+          "maxLength": 60,
+          "pattern": "^[A-Za-z .'-]+$"
+        },
+        "response_format": {
+          "default": "markdown",
+          "description": "'markdown' for readable text (default), 'json' for structured data",
+          "type": "string",
+          "enum": [
+            "markdown",
+            "json"
+          ]
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "marin_flood_history",
+    "title": "Marin flood insurance claims and disaster history",
+    "description": "Past flooding in Marin from FEMA open data: National Flood Insurance Program claims (counts and dollars paid, by year and zip code) and federal disaster declarations for floods and storms.\n\nClaims are FEMA's anonymized records, summarized by year and zip code; this tool never identifies individual properties. Only insured losses appear, so claims undercount actual flooding.\n\nExamples: \"How many flood claims has Corte Madera had?\" -> zip 94925. \"What were the worst flood years in Marin?\" -> no zip, since_year 1978.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "zip": {
+          "description": "Marin zip code, e.g. '94925' (Corte Madera). Omit for the whole county.",
+          "type": "string",
+          "pattern": "^94\\d{3}$"
+        },
+        "since_year": {
+          "default": 2000,
+          "description": "Earliest year of loss to include",
+          "type": "integer",
+          "minimum": 1978,
+          "maximum": 2100
+        },
+        "response_format": {
+          "default": "markdown",
+          "description": "'markdown' for readable text (default), 'json' for structured data",
+          "type": "string",
+          "enum": [
+            "markdown",
+            "json"
+          ]
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "marin_flood_rain_forecast",
+    "title": "Rain forecast for a Marin location",
+    "description": "Forecast rainfall total, day by day, for a Marin address or point over the next 6 to 168 hours, from the NWS gridded forecast. Also gives the county's 10-year and 100-year storm rainfall for that spot, so a forecast can be read in context (\"2.5 inches in 24 hours is about half a 10-year storm here\").\n\nDefaults to central San Rafael when no location is given.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "address": {
+          "description": "Street address in Marin, e.g. '3501 Civic Center Dr, San Rafael'",
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 120,
+          "pattern": "^[A-Za-z0-9 .,'#\\/-]+$"
+        },
+        "latitude": {
+          "description": "Latitude, e.g. 37.9735. Use with longitude instead of an address.",
+          "type": "number",
+          "minimum": 37.75,
+          "maximum": 38.4
+        },
+        "longitude": {
+          "description": "Longitude, e.g. -122.5311",
+          "type": "number",
+          "minimum": -123.1,
+          "maximum": -122.35
+        },
+        "hours": {
+          "default": 72,
+          "description": "Hours ahead to total, 6 to 168",
+          "type": "integer",
+          "minimum": 6,
+          "maximum": 168
+        },
+        "response_format": {
+          "default": "markdown",
+          "description": "'markdown' for readable text (default), 'json' for structured data",
+          "type": "string",
+          "enum": [
+            "markdown",
+            "json"
+          ]
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "marin_flood_resources",
+    "title": "Official Marin flood links",
+    "description": "Curated official links for Marin flood response: AlertMarin sign-up, the county emergency portal, how to report flooding, the county FloodSense sensor dashboard, Flood Control District gauges, road closures, NWS forecasts and FEMA flood maps.\n\nUse this whenever someone needs to act (sign up for alerts, report flooding, check road closures) rather than just know conditions. The county's own pages and FloodSense sensors are not machine-readable yet, so this server links to them instead of reading them.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "response_format": {
+          "default": "markdown",
+          "description": "'markdown' for readable text (default), 'json' for structured data",
+          "type": "string",
+          "enum": [
+            "markdown",
+            "json"
+          ]
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "marin_flood_situation",
+    "title": "Marin flood situation right now",
+    "description": "One-call snapshot of flood conditions across Marin County: active NWS alerts, any creek gauge at or near flood stage, the next 3 days of high tides against the coastal flood threshold, how far water is running above the tide tables right now, and 48-hour rain for central Marin.\n\nStart here for questions like \"Is anything flooding in Marin?\", \"How bad will the king tides be this week?\", or \"Should I be worried about flooding today?\". Use the specific tools (marin_flood_tide_outlook, marin_flood_creek_status, marin_flood_rain_forecast, marin_flood_address_profile) for detail.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "response_format": {
+          "default": "markdown",
+          "description": "'markdown' for readable text (default), 'json' for structured data",
+          "type": "string",
+          "enum": [
+            "markdown",
+            "json"
+          ]
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "marin_flood_tide_outlook",
+    "title": "Tide and king tide outlook",
+    "description": "Predicted high (and optionally low) tides for Marin's NOAA tide stations, compared with each station's official coastal flood threshold, plus how far observed water is running above or below the tide tables right now.\n\nStations: 9414290 San Francisco (the reference for Bay king tides: Sausalito, Marin City, Mill Valley, Tiburon, Corte Madera, Larkspur), 9414863 Richmond (San Rafael and San Pablo Bay shore), 9415020 Point Reyes (West Marin coast). Heights are feet above MLLW. Predictions are astronomical only; storms, wind and El Nino add to them, which is what the \"anomaly\" column estimates.\n\nExamples: \"When are the king tides this month?\" -> start_date today, days 31. \"Will the Dec 24 high tide flood?\" -> start_date 2026-12-24, days 1.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "station": {
+          "default": "9414290",
+          "description": "NOAA station ID, or 'all' for all three",
+          "type": "string",
+          "enum": [
+            "9414290",
+            "9414863",
+            "9415020",
+            "all"
+          ]
+        },
+        "start_date": {
+          "description": "First day, YYYY-MM-DD in Pacific time. Defaults to today. Must be within one year back and two years ahead.",
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "days": {
+          "default": 7,
+          "description": "Number of days to cover, 1 to 31",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 31
+        },
+        "include_lows": {
+          "default": false,
+          "description": "Include low tides as well as highs",
+          "type": "boolean"
+        },
+        "response_format": {
+          "default": "markdown",
+          "description": "'markdown' for readable text (default), 'json' for structured data",
+          "type": "string",
+          "enum": [
+            "markdown",
+            "json"
+          ]
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  }
+]
